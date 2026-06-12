@@ -6,16 +6,54 @@
 
 <script>
   (function () {
+    function warn(message, detail) {
+      if (typeof console === "undefined" || typeof console.warn !== "function") {
+        return;
+      }
+      if (typeof detail === "undefined") {
+        console.warn("[markdown-default/back] " + message);
+      } else {
+        console.warn("[markdown-default/back] " + message, detail);
+      }
+    }
+
+    function hasTag(tagName, attrName, url) {
+      if (!url) return false;
+      var nodes = document.getElementsByTagName(tagName);
+      for (var i = 0; i < nodes.length; i++) {
+        var node = nodes[i];
+        if (node.getAttribute("data-markdown-src") === url) return true;
+        if (node.getAttribute(attrName) === url) return true;
+        if (node[attrName] === url) return true;
+      }
+      return false;
+    }
+
     function getScript(path, altURL) {
-      return new Promise(function (resolve, reject) {
+      if (hasTag("script", "src", path) || hasTag("script", "src", altURL)) {
+        return Promise.resolve({ type: "script", path: path, ok: true, reused: true });
+      }
+      return new Promise(function (resolve) {
         var script = document.createElement("script");
-        script.onload = resolve;
+        script.setAttribute("data-markdown-src", path);
+        script.onload = function () {
+          resolve({ type: "script", path: path, ok: true, source: path });
+        };
         script.onerror = function () {
-          var s = document.createElement("script");
-          s.onload = resolve;
-          s.onerror = reject;
-          s.src = altURL;
-          document.head.appendChild(s);
+          if (!altURL || hasTag("script", "src", altURL)) {
+            resolve({ type: "script", path: path, ok: false, source: path });
+            return;
+          }
+          var fallback = document.createElement("script");
+          fallback.setAttribute("data-markdown-src", altURL);
+          fallback.onload = function () {
+            resolve({ type: "script", path: path, ok: true, source: altURL });
+          };
+          fallback.onerror = function () {
+            resolve({ type: "script", path: path, ok: false, source: altURL });
+          };
+          fallback.src = altURL;
+          document.head.appendChild(fallback);
         };
         script.src = path;
         document.head.appendChild(script);
@@ -23,26 +61,41 @@
     }
 
     function getCSS(path, altURL) {
-      return new Promise(function (resolve, reject) {
+      if (hasTag("link", "href", path) || hasTag("link", "href", altURL)) {
+        return Promise.resolve({ type: "css", path: path, ok: true, reused: true });
+      }
+      return new Promise(function (resolve) {
         var css = document.createElement("link");
         css.setAttribute("rel", "stylesheet");
         css.type = "text/css";
-        css.onload = resolve;
+        css.setAttribute("data-markdown-src", path);
+        css.onload = function () {
+          resolve({ type: "css", path: path, ok: true, source: path });
+        };
         css.onerror = function () {
-          var c = document.createElement("link");
-          c.setAttribute("rel", "stylesheet");
-          c.type = "text/css";
-          c.onload = resolve;
-          c.onerror = reject;
-          c.href = altURL;
-          document.head.appendChild(c);
+          if (!altURL || hasTag("link", "href", altURL)) {
+            resolve({ type: "css", path: path, ok: false, source: path });
+            return;
+          }
+          var fallback = document.createElement("link");
+          fallback.setAttribute("rel", "stylesheet");
+          fallback.type = "text/css";
+          fallback.setAttribute("data-markdown-src", altURL);
+          fallback.onload = function () {
+            resolve({ type: "css", path: path, ok: true, source: altURL });
+          };
+          fallback.onerror = function () {
+            resolve({ type: "css", path: path, ok: false, source: altURL });
+          };
+          fallback.href = altURL;
+          document.head.appendChild(fallback);
         };
         css.href = path;
         document.head.appendChild(css);
       });
     }
 
-    Promise.all([
+    Promise.allSettled([
       getCSS(
         "_highlight.css",
         "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.0.1/styles/github.min.css",
@@ -60,8 +113,18 @@
         "https://cdn.jsdelivr.net/gh/Jwrede/Anki-KaTeX-Markdown/_markdown-it-mark.js",
       ),
     ])
-      .then(render)
-      .catch(function () {});
+      .then(function (results) {
+        var failed = [];
+        results.forEach(function (result) {
+          if (result.status === "fulfilled" && !result.value.ok) {
+            failed.push(result.value.path);
+          }
+        });
+        if (failed.length) {
+          warn("Some assets failed to load; rendering with partial functionality.", failed);
+        }
+        render();
+      });
 
     function render() {
       renderMarkdownField("back");
@@ -71,26 +134,38 @@
     function addLineNumbers(container) {
       if (!container) return;
       container.querySelectorAll("pre > code").forEach(function (code) {
+        var pre = code.parentNode;
+        if (!pre || !pre.parentNode) return;
+
         var lines = code.innerHTML.split("\n");
         if (lines.length && lines[lines.length - 1] === "") lines.pop();
         var numWidth = String(lines.length).length + "ch";
-        var html = '<div class="code-lines">';
-        lines.forEach(function (line, idx) {
-          html += '<div class="code-line">';
-          html +=
-            '<span class="line-num" style="width:' +
-            numWidth +
-            '">' +
-            (idx + 1) +
-            "</span>";
-          html += '<span class="line-code">' + line + "</span>";
-          html += "</div>";
-        });
-        html += "</div>";
+
         var wrapper = document.createElement("div");
         wrapper.className = "code-block";
-        wrapper.innerHTML = html;
-        code.parentNode.parentNode.replaceChild(wrapper, code.parentNode);
+        var lineTable = document.createElement("div");
+        lineTable.className = "code-lines";
+        wrapper.appendChild(lineTable);
+
+        lines.forEach(function (line, idx) {
+          var row = document.createElement("div");
+          row.className = "code-line";
+
+          var num = document.createElement("span");
+          num.className = "line-num";
+          num.style.width = numWidth;
+          num.textContent = String(idx + 1);
+          row.appendChild(num);
+
+          var lineCode = document.createElement("span");
+          lineCode.className = "line-code";
+          lineCode.innerHTML = line;
+          row.appendChild(lineCode);
+
+          lineTable.appendChild(row);
+        });
+
+        pre.parentNode.replaceChild(wrapper, pre);
       });
     }
 
@@ -128,6 +203,20 @@
       return out.join("\n");
     }
 
+    function unwrapOuterMarkdownFence(raw) {
+      var trimmed = raw.trim();
+      var match = trimmed.match(
+        /^(?:```|~~~)\s*(?:markdown|md)?\s*\n([\s\S]*?)\n(?:```|~~~)\s*$/i,
+      );
+      return match ? match[1] : raw;
+    }
+
+    function escapePercentInDisplayMath(raw) {
+      return raw.replace(/\$\$([\s\S]*?)\$\$/g, function (_, expr) {
+        return "$$" + expr.replace(/(^|[^\\])%/g, "$1\\%") + "$$";
+      });
+    }
+
     function renderMarkdownField(ID) {
       var el = document.getElementById(ID);
       if (!el) return;
@@ -142,19 +231,34 @@
         .replace(/\u2002/g, "  ")
         .replace(/\t/g, "    ")
         .replace(/\u00a0/g, " ");
+      raw = unwrapOuterMarkdownFence(raw);
       raw = normalizeListIndent(raw);
+      raw = escapePercentInDisplayMath(raw);
+      if (typeof markdownit !== "function") {
+        el.textContent = raw;
+        warn("markdown-it unavailable; rendered as plain text.");
+        return;
+      }
       var md = new markdownit({
         typographer: true,
         html: true,
         highlight: function (str, lang) {
-          if (lang && hljs.getLanguage(lang)) {
+          if (
+            typeof hljs !== "undefined" &&
+            lang &&
+            typeof hljs.getLanguage === "function" &&
+            hljs.getLanguage(lang)
+          ) {
             try {
               return hljs.highlight(str, { language: lang }).value;
             } catch (__) {}
           }
           return "";
         },
-      }).use(markdownItMark);
+      });
+      if (typeof markdownItMark === "function") {
+        md.use(markdownItMark);
+      }
       el.innerHTML = md.render(raw);
     }
   })();
