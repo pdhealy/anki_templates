@@ -203,14 +203,6 @@
       return out.join("\n");
     }
 
-    function unwrapOuterMarkdownFence(raw) {
-      var trimmed = raw.trim();
-      var match = trimmed.match(
-        /^(?:```|~~~)\s*(?:markdown|md)?\s*\n([\s\S]*?)\n(?:```|~~~)\s*$/i,
-      );
-      return match ? match[1] : raw;
-    }
-
     function escapePercentInDisplayMath(raw) {
       return raw.replace(/\$\$([\s\S]*?)\$\$/g, function (_, expr) {
         return "$$" + expr.replace(/(^|[^\\])%/g, "$1\\%") + "$$";
@@ -231,7 +223,6 @@
         .replace(/\u2002/g, "  ")
         .replace(/\t/g, "    ")
         .replace(/\u00a0/g, " ");
-      raw = unwrapOuterMarkdownFence(raw);
       raw = normalizeListIndent(raw);
       raw = escapePercentInDisplayMath(raw);
       if (typeof markdownit !== "function") {
