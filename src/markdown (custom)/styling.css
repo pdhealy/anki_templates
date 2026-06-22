@@ -71,6 +71,22 @@
   vertical-align: top;
 }
 
+#front .mermaid {
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  background: #ffffff;
+  border: 1px solid #d8d8d8;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+
+#front .mermaid svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
 /* ── Anki built-in night mode ── */
 .nightMode body,
 .nightMode #qa {
@@ -107,6 +123,11 @@
 
 .nightMode .line-code {
   color: #dce1ea;
+}
+
+.nightMode #front .mermaid {
+  background: #1a1d27;
+  border-color: #3a3e4a;
 }
 
 .nightMode .code-block .hljs {
