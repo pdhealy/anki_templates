@@ -3,6 +3,9 @@
 <hr id="answer" />
 
 <div id="back">{{Back}}</div>
+<div id="code">{{code}}</div>
+<div id="output">{{output}}</div>
+<div id="example">{{example}}</div>
 
 <script>
   (function () {
@@ -135,8 +138,14 @@
       });
 
     function render() {
-      renderMarkdownField("back");
-      addLineNumbers(document.getElementById("back"));
+      renderMarkdownFields(["back", "code", "output", "example"]);
+    }
+
+    function renderMarkdownFields(ids) {
+      ids.forEach(function (id) {
+        renderMarkdownField(id);
+        addLineNumbers(document.getElementById(id));
+      });
     }
 
     function addLineNumbers(container) {
