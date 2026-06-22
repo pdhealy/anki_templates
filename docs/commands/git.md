@@ -55,6 +55,11 @@ git --no-pager status --short --branch
 Show the current branch together with a compact working tree summary.
 
 ```sh
+git --no-pager log --oneline --decorate --graph --max-count=<n> --all
+```
+Show a compact branch graph with decorated commit labels across all refs.
+
+```sh
 git branch --show-current
 ```
 Print the name of the current branch.
@@ -70,3 +75,18 @@ Show the version of a tracked file from `HEAD`, even if it has been deleted loca
 git checkout -b <branch>
 ```
 Create a new branch and switch to it immediately.
+
+```sh
+git checkout <branch>
+```
+Switch to an existing branch.
+
+```sh
+git merge --ff-only <branch>
+```
+Fast-forward the current branch to another branch, failing if a merge commit would be required.
+
+```sh
+git branch -d <branch>
+```
+Delete a local branch that has already been fully merged.
