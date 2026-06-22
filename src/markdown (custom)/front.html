@@ -127,6 +127,10 @@
               "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.0.1/languages/sql.min.js",
             ),
             getScript(
+              "_highlight-yaml.js",
+              "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.0.1/languages/yaml.min.js",
+            ),
+            getScript(
               "_markdown-it.min.js",
               "https://cdnjs.cloudflare.com/ajax/libs/markdown-it/12.0.4/markdown-it.min.js",
             ),
@@ -242,6 +246,8 @@
             candidates.push("sql");
           } else if (normalized === "sqlite" || normalized === "sqlite3") {
             candidates.push("sql");
+          } else if (normalized === "yml") {
+            candidates.push("yaml");
           }
 
           for (var i = 0; i < candidates.length; i++) {
