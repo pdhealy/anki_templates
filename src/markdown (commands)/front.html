@@ -3,140 +3,357 @@
 <div id="front">{{Front}}</div>
 
 <script>
-(function () {
-  function getScript(path, altURL) {
-    return new Promise(function (resolve, reject) {
-      var script = document.createElement("script");
-      script.onload = resolve;
-      script.onerror = function () {
-        var s = document.createElement("script");
-        s.onload = resolve;
-        s.onerror = reject;
-        s.src = altURL;
-        document.head.appendChild(s);
-      };
-      script.src = path;
-      document.head.appendChild(script);
-    });
-  }
+  (function () {
+    function warn(message, detail) {
+      if (typeof console === "undefined" || typeof console.warn !== "function") {
+        return;
+      }
+      if (typeof detail === "undefined") {
+        console.warn("[markdown-custom/front] " + message);
+      } else {
+        console.warn("[markdown-custom/front] " + message, detail);
+      }
+    }
 
-  function getCSS(path, altURL) {
-    return new Promise(function (resolve, reject) {
-      var css = document.createElement("link");
-      css.setAttribute("rel", "stylesheet");
-      css.type = "text/css";
-      css.onload = resolve;
-      css.onerror = function () {
-        var c = document.createElement("link");
-        c.setAttribute("rel", "stylesheet");
-        c.type = "text/css";
-        c.onload = resolve;
-        c.onerror = reject;
-        c.href = altURL;
-        document.head.appendChild(c);
-      };
-      css.href = path;
-      document.head.appendChild(css);
-    });
-  }
+    function hasTag(tagName, attrName, url) {
+      if (!url) return false;
+      var nodes = document.getElementsByTagName(tagName);
+      for (var i = 0; i < nodes.length; i++) {
+        var node = nodes[i];
+        if (node.getAttribute("data-markdown-src") === url) return true;
+        if (node.getAttribute(attrName) === url) return true;
+        if (node[attrName] === url) return true;
+      }
+      return false;
+    }
 
-  Promise.all([
-    getCSS("_highlight.css", "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.0.1/styles/github.min.css"),
-    getScript("_highlight.js", "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.0.1/highlight.min.js"),
-    getScript("_markdown-it.min.js", "https://cdnjs.cloudflare.com/ajax/libs/markdown-it/12.0.4/markdown-it.min.js"),
-    getScript("_markdown-it-mark.js", "https://cdn.jsdelivr.net/gh/Jwrede/Anki-KaTeX-Markdown/_markdown-it-mark.js")
-  ]).then(render).catch(function () {});
-
-  function render() {
-    renderMarkdownField("front");
-    addLineNumbers(document.getElementById("front"));
-  }
-
-  function cleanHeader() {
-    var el = document.getElementById("header");
-    if (!el) return;
-    var parts = el.textContent.split("|").map(function (s) { return s.trim(); }).filter(Boolean);
-    el.textContent = parts.join(" | ");
-  }
-
-  cleanHeader();
-
-  function addLineNumbers(container) {
-    if (!container) return;
-    container.querySelectorAll("pre > code").forEach(function (code) {
-      var lines = code.innerHTML.split("\n");
-      if (lines.length && lines[lines.length - 1] === "") lines.pop();
-      var numWidth = String(lines.length).length + "ch";
-      var html = '<div class="code-lines">';
-      lines.forEach(function (line, idx) {
-        html += '<div class="code-line">';
-        html += '<span class="line-num" style="width:' + numWidth + '">' + (idx + 1) + "</span>";
-        html += '<span class="line-code">' + line + "</span>";
-        html += "</div>";
+    function getScript(path, altURL) {
+      if (hasTag("script", "src", path) || hasTag("script", "src", altURL)) {
+        return Promise.resolve({ type: "script", path: path, ok: true, reused: true });
+      }
+      return new Promise(function (resolve) {
+        var script = document.createElement("script");
+        script.setAttribute("data-markdown-src", path);
+        script.onload = function () {
+          resolve({ type: "script", path: path, ok: true, source: path });
+        };
+        script.onerror = function () {
+          if (!altURL || hasTag("script", "src", altURL)) {
+            resolve({ type: "script", path: path, ok: false, source: path });
+            return;
+          }
+          var fallback = document.createElement("script");
+          fallback.setAttribute("data-markdown-src", altURL);
+          fallback.onload = function () {
+            resolve({ type: "script", path: path, ok: true, source: altURL });
+          };
+          fallback.onerror = function () {
+            resolve({ type: "script", path: path, ok: false, source: altURL });
+          };
+          fallback.src = altURL;
+          document.head.appendChild(fallback);
+        };
+        script.src = path;
+        document.head.appendChild(script);
       });
-      html += "</div>";
-      var wrapper = document.createElement("div");
-      wrapper.className = "code-block";
-      wrapper.innerHTML = html;
-      code.parentNode.parentNode.replaceChild(wrapper, code.parentNode);
-    });
-  }
+    }
 
-  function normalizeListIndent(raw) {
-    var lines = raw.split("\n");
-    var out = [];
-    var inFence = false;
-    var fenceChar = "";
-    var prevNonEmpty = "";
-    lines.forEach(function (line) {
-      var fenceMatch = line.match(/^\s*(```+|~~~+)/);
-      if (fenceMatch) {
-        var marker = fenceMatch[1][0];
-        if (!inFence) {
-          inFence = true;
-          fenceChar = marker;
-        } else if (marker === fenceChar) {
-          inFence = false;
-          fenceChar = "";
+    function getCSS(path, altURL) {
+      if (hasTag("link", "href", path) || hasTag("link", "href", altURL)) {
+        return Promise.resolve({ type: "css", path: path, ok: true, reused: true });
+      }
+      return new Promise(function (resolve) {
+        var css = document.createElement("link");
+        css.setAttribute("rel", "stylesheet");
+        css.type = "text/css";
+        css.setAttribute("data-markdown-src", path);
+        css.onload = function () {
+          resolve({ type: "css", path: path, ok: true, source: path });
+        };
+        css.onerror = function () {
+          if (!altURL || hasTag("link", "href", altURL)) {
+            resolve({ type: "css", path: path, ok: false, source: path });
+            return;
+          }
+          var fallback = document.createElement("link");
+          fallback.setAttribute("rel", "stylesheet");
+          fallback.type = "text/css";
+          fallback.setAttribute("data-markdown-src", altURL);
+          fallback.onload = function () {
+            resolve({ type: "css", path: path, ok: true, source: altURL });
+          };
+          fallback.onerror = function () {
+            resolve({ type: "css", path: path, ok: false, source: altURL });
+          };
+          fallback.href = altURL;
+          document.head.appendChild(fallback);
+        };
+        css.href = path;
+        document.head.appendChild(css);
+      });
+    }
+
+    function cleanHeader() {
+      var el = document.getElementById("header");
+      if (!el) return;
+      var parts = el.textContent
+        .split("|")
+        .map(function (s) {
+          return s.trim();
+        })
+        .filter(Boolean);
+      el.textContent = parts.join(" | ");
+    }
+
+    function getRawText(el) {
+      var prevWS = el.style.whiteSpace;
+      el.style.whiteSpace = "pre";
+      var raw = typeof el.innerText !== "undefined" ? el.innerText : el.textContent;
+      el.style.whiteSpace = prevWS;
+      return raw;
+    }
+
+    function normalizeListIndent(raw) {
+      var lines = raw.split("\n");
+      var out = [];
+      var inFence = false;
+      var fenceChar = "";
+      var prevNonEmpty = "";
+      lines.forEach(function (line) {
+        var fenceMatch = line.match(/^\s*(```+|~~~+)/);
+        if (fenceMatch) {
+          var marker = fenceMatch[1][0];
+          if (!inFence) {
+            inFence = true;
+            fenceChar = marker;
+          } else if (marker === fenceChar) {
+            inFence = false;
+            fenceChar = "";
+          }
+          out.push(line);
+          if (line.trim() !== "") prevNonEmpty = line;
+          return;
         }
+
+        if (!inFence && /^\s{4,}[-*+]\s+/.test(line)) {
+          if (!/^\s*(?:[-*+]|\d+\.)\s+/.test(prevNonEmpty)) {
+            line = line.replace(/^\s+([-*+]\s+)/, "$1");
+          }
+        }
+
         out.push(line);
         if (line.trim() !== "") prevNonEmpty = line;
+      });
+      return out.join("\n");
+    }
+
+    function unwrapOuterMarkdownFence(raw) {
+      var trimmed = raw.trim();
+      var match = trimmed.match(
+        /^(?:```|~~~)\s*(?:markdown|md)?\s*\n([\s\S]*?)\n(?:```|~~~)\s*$/i,
+      );
+      return match ? match[1] : raw;
+    }
+
+    function escapePercentInDisplayMath(raw) {
+      return raw.replace(/\$\$([\s\S]*?)\$\$/g, function (_, expr) {
+        return "$$" + expr.replace(/(^|[^\\])%/g, "$1\\%") + "$$";
+      });
+    }
+
+    function preprocess(raw) {
+      raw = raw
+        .replace(/\r\n?/g, "\n")
+        .replace(/\u2003/g, "    ")
+        .replace(/\u2002/g, "  ")
+        .replace(/\t/g, "    ")
+        .replace(/\u00a0/g, " ");
+      raw = unwrapOuterMarkdownFence(raw);
+      raw = normalizeListIndent(raw);
+      raw = escapePercentInDisplayMath(raw);
+      return raw;
+    }
+
+    function isNightMode() {
+      return !!document.querySelector(".nightMode");
+    }
+
+    function renderMarkdownField(id, options) {
+      options = options || {};
+      var el = document.getElementById(id);
+      if (!el) return;
+
+      var raw = preprocess(getRawText(el));
+
+      if (typeof markdownit !== "function") {
+        el.textContent = raw;
+        warn("markdown-it unavailable; rendered as plain text.");
         return;
       }
 
-      if (!inFence && /^\s{4,}[-*+]\s+/.test(line)) {
-        if (!/^\s*(?:[-*+]|\d+\.)\s+/.test(prevNonEmpty)) {
-          line = line.replace(/^\s+([-*+]\s+)/, "$1");
+      var md = new markdownit({
+        typographer: true,
+        html: true,
+        highlight: function (str, lang) {
+          if (
+            typeof hljs !== "undefined" &&
+            lang &&
+            typeof hljs.getLanguage === "function" &&
+            hljs.getLanguage(lang)
+          ) {
+            try {
+              return hljs.highlight(str, { language: lang }).value;
+            } catch (__) {}
+          }
+          return "";
+        },
+      });
+
+      if (typeof markdownItMark === "function") {
+        md.use(markdownItMark);
+      }
+
+      if (
+        options.enableMath &&
+        typeof texmath === "function" &&
+        typeof katex !== "undefined"
+      ) {
+        md.use(texmath, {
+          engine: katex,
+          delimiters: "dollars",
+          katexOptions: { throwOnError: false },
+        });
+      }
+
+      el.innerHTML = md.render(raw);
+    }
+
+    function renderMermaidDiagrams(container) {
+      if (!container) return;
+
+      var codeBlocks = Array.prototype.slice.call(
+        container.querySelectorAll("pre > code.language-mermaid"),
+      );
+
+      if (!codeBlocks.length) return;
+
+      if (typeof mermaid === "undefined") {
+        warn("Mermaid unavailable; kept fenced diagrams as code blocks.");
+        return;
+      }
+
+      codeBlocks.forEach(function (code, index) {
+        var pre = code.parentNode;
+        if (!pre || !pre.parentNode) return;
+
+        var diagram = document.createElement("div");
+        diagram.className = "mermaid";
+        diagram.id = "front-mermaid-" + index;
+        diagram.textContent = code.textContent;
+        pre.parentNode.replaceChild(diagram, pre);
+      });
+
+      try {
+        mermaid.initialize({
+          startOnLoad: false,
+          securityLevel: "loose",
+          theme: isNightMode() ? "dark" : "default",
+        });
+
+        var diagrams = Array.prototype.slice.call(container.querySelectorAll(".mermaid"));
+        var renderResult;
+        if (typeof mermaid.run === "function") {
+          renderResult = mermaid.run({ nodes: diagrams });
+        } else if (typeof mermaid.init === "function") {
+          renderResult = mermaid.init(undefined, diagrams);
         }
-      }
 
-      out.push(line);
-      if (line.trim() !== "") prevNonEmpty = line;
+        if (renderResult && typeof renderResult.catch === "function") {
+          renderResult.catch(function (error) {
+            warn("Failed to render Mermaid diagrams.", error);
+          });
+        }
+      } catch (error) {
+        warn("Failed to render Mermaid diagrams.", error);
+      }
+    }
+
+    function addLineNumbers(container) {
+      if (!container) return;
+      container.querySelectorAll("pre > code").forEach(function (code) {
+        var pre = code.parentNode;
+        if (!pre || !pre.parentNode) return;
+
+        var lines = code.innerHTML.split("\n");
+        if (lines.length && lines[lines.length - 1] === "") lines.pop();
+        var numWidth = String(lines.length).length + "ch";
+
+        var wrapper = document.createElement("div");
+        wrapper.className = "code-block";
+        var lineTable = document.createElement("div");
+        lineTable.className = "code-lines";
+        wrapper.appendChild(lineTable);
+
+        lines.forEach(function (line, idx) {
+          var row = document.createElement("div");
+          row.className = "code-line";
+
+          var num = document.createElement("span");
+          num.className = "line-num";
+          num.style.width = numWidth;
+          num.textContent = String(idx + 1);
+          row.appendChild(num);
+
+          var lineCode = document.createElement("span");
+          lineCode.className = "line-code";
+          lineCode.innerHTML = line;
+          row.appendChild(lineCode);
+
+          lineTable.appendChild(row);
+        });
+
+        pre.parentNode.replaceChild(wrapper, pre);
+      });
+    }
+
+    cleanHeader();
+    Promise.allSettled([
+      getCSS("_katex.min.css", "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"),
+      getCSS(
+        "_highlight.css",
+        "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.0.1/styles/github.min.css",
+      ),
+      getScript("_katex.min.js", "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"),
+      getScript(
+        "_highlight.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.0.1/highlight.min.js",
+      ),
+      getScript(
+        "_markdown-it.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/markdown-it/12.0.4/markdown-it.min.js",
+      ),
+      getScript(
+        "_markdown-it-mark.js",
+        "https://cdn.jsdelivr.net/gh/Jwrede/Anki-KaTeX-Markdown/_markdown-it-mark.js",
+      ),
+      getScript(
+        "_markdown-it-texmath.js",
+        "https://cdn.jsdelivr.net/npm/markdown-it-texmath@1.0.0/texmath.min.js",
+      ),
+      getScript("_mermaid.min.js", "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"),
+    ]).then(function (results) {
+      var failed = [];
+      results.forEach(function (result) {
+        if (result.status === "fulfilled" && !result.value.ok) {
+          failed.push(result.value.path);
+        }
+      });
+      if (failed.length) {
+        warn("Some assets failed to load; rendering with partial functionality.", failed);
+      }
+      renderMarkdownField("front", { enableMath: true });
+      renderMermaidDiagrams(document.getElementById("front"));
+      addLineNumbers(document.getElementById("front"));
     });
-    return out.join("\n");
-  }
-
-  function renderMarkdownField(ID) {
-    var el = document.getElementById(ID);
-    if (!el) return;
-    var prevWS = el.style.whiteSpace;
-    el.style.whiteSpace = "pre";
-    var raw = typeof el.innerText !== "undefined" ? el.innerText : el.textContent;
-    el.style.whiteSpace = prevWS;
-    raw = raw
-      .replace(/\r\n?/g, "\n")
-      .replace(/\u2003/g, "    ")
-      .replace(/\u2002/g, "  ")
-      .replace(/\t/g, "    ")
-      .replace(/\u00a0/g, " ");
-    raw = normalizeListIndent(raw);
-    var md = new markdownit({ typographer: true, html: true, highlight: function (str, lang) {
-      if (lang && hljs.getLanguage(lang)) {
-        try { return hljs.highlight(str, { language: lang }).value; } catch (__) {}
-      }
-      return "";
-    }}).use(markdownItMark);
-    el.innerHTML = md.render(raw);
-  }
-})();
+  })();
 </script>

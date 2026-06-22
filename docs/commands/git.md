@@ -8,6 +8,11 @@ git add <file> [<file>...]
 Stage specific files for commit.
 
 ```sh
+git add -A
+```
+Stage all tracked modifications, deletions, and new files in the repository.
+
+```sh
 git add -f <file> [<file>...]
 ```
 Force-stage ignored files when they intentionally need to be committed.
@@ -38,6 +43,11 @@ Check the current diff for whitespace errors and patch formatting problems.
 git --no-pager diff --stat -- <file> [<file>...]
 ```
 Show a summary of unstaged changes for specific files without opening a pager.
+
+```sh
+git --no-pager diff --stat
+```
+Show a summary of unstaged changes across the working tree without opening a pager.
 
 ```sh
 git --no-pager diff -- <file> [<file>...]

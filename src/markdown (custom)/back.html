@@ -3,14 +3,16 @@
 <hr id="answer" />
 
 <div id="back">{{Back}}</div>
-<div id="code">{{code}}</div>
-<div id="output">{{output}}</div>
-<div id="example">{{example}}</div>
+<div id="code">{{Code}}</div>
+<div id="output">{{Output}}</div>
 
 <script>
   (function () {
     function warn(message, detail) {
-      if (typeof console === "undefined" || typeof console.warn !== "function") {
+      if (
+        typeof console === "undefined" ||
+        typeof console.warn !== "function"
+      ) {
         return;
       }
       if (typeof detail === "undefined") {
@@ -20,7 +22,10 @@
       }
     }
 
-    if (!window.MarkdownCustomRuntime || typeof window.MarkdownCustomRuntime.init !== "function") {
+    if (
+      !window.MarkdownCustomRuntime ||
+      typeof window.MarkdownCustomRuntime.init !== "function"
+    ) {
       warn("shared runtime unavailable from FrontSide.");
       return;
     }
@@ -31,7 +36,6 @@
         { id: "back", enableMath: true, renderMermaid: true },
         { id: "code", enableMath: true, renderMermaid: true },
         { id: "output", enableMath: true, renderMermaid: true },
-        { id: "example", enableMath: true, renderMermaid: true },
       ],
     });
   })();
