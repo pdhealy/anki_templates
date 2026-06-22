@@ -63,6 +63,6 @@
   "remoteEnv": {
     "SSH_AUTH_SOCK": "/run/host-services/ssh-auth.sock"
   },
-  "postStartCommand": "sudo /usr/local/bin/init-firewall.sh && sudo install -d -m 0755 -o vscode -g vscode /home/vscode/.ollama /home/vscode/.ollama/models",
+  "postStartCommand": "sudo -n /usr/local/bin/init-firewall.sh && install -d -m 0755 /home/node/.ollama /home/node/.ollama/models",
   "waitFor": "postStartCommand"
 }
