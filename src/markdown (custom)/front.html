@@ -305,7 +305,7 @@
           row.appendChild(num);
 
           var lineCode = document.createElement("span");
-          lineCode.className = "line-code";
+          lineCode.className = "line-code hljs";
           lineCode.innerHTML = line;
           row.appendChild(lineCode);
 
@@ -321,7 +321,7 @@
       getCSS("_katex.min.css", "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"),
       getCSS(
         "_highlight.css",
-        "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.0.1/styles/github.min.css",
+        "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.0.1/styles/vs.min.css",
       ),
       getScript("_katex.min.js", "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"),
       getScript(
