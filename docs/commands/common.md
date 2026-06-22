@@ -39,6 +39,11 @@ curl -Ifs <url> >/dev/null
 ```
 Send a silent HEAD request and fail fast if the URL is unreachable.
 
+```sh
+curl -fsSL <url>
+```
+Fetch a URL body silently, while still failing on HTTP errors.
+
 ## `git status --short`
 
 Shows a compact summary of the working tree state.

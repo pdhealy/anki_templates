@@ -169,6 +169,33 @@
       return !!document.querySelector(".nightMode");
     }
 
+    function resolveHighlightLanguage(lang) {
+      if (
+        typeof hljs === "undefined" ||
+        typeof hljs.getLanguage !== "function" ||
+        !lang
+      ) {
+        return null;
+      }
+
+      var normalized = String(lang).toLowerCase();
+      var candidates = [normalized];
+
+      if (normalized === "dockerfile") {
+        candidates.push("docker");
+      } else if (normalized === "docker") {
+        candidates.push("dockerfile");
+      }
+
+      for (var i = 0; i < candidates.length; i++) {
+        if (hljs.getLanguage(candidates[i])) {
+          return candidates[i];
+        }
+      }
+
+      return null;
+    }
+
     function renderMarkdownField(id, options) {
       options = options || {};
       var el = document.getElementById(id);
@@ -186,14 +213,10 @@
         typographer: true,
         html: true,
         highlight: function (str, lang) {
-          if (
-            typeof hljs !== "undefined" &&
-            lang &&
-            typeof hljs.getLanguage === "function" &&
-            hljs.getLanguage(lang)
-          ) {
+          var language = resolveHighlightLanguage(lang);
+          if (language) {
             try {
-              return hljs.highlight(str, { language: lang }).value;
+              return hljs.highlight(str, { language: language }).value;
             } catch (__) {}
           }
           return "";
@@ -318,6 +341,10 @@
       getScript(
         "_highlight.js",
         "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.0.1/highlight.min.js",
+      ),
+      getScript(
+        "_highlight-dockerfile.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.0.1/languages/dockerfile.min.js",
       ),
       getScript(
         "_markdown-it.min.js",
