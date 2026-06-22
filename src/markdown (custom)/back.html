@@ -109,6 +109,10 @@
         "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.0.1/languages/dockerfile.min.js",
       ),
       getScript(
+        "_highlight-sql.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.0.1/languages/sql.min.js",
+      ),
+      getScript(
         "_markdown-it.min.js",
         "https://cdnjs.cloudflare.com/ajax/libs/markdown-it/12.0.4/markdown-it.min.js",
       ),
@@ -229,6 +233,12 @@
         candidates.push("docker");
       } else if (normalized === "docker") {
         candidates.push("dockerfile");
+      } else if (normalized === "postgres" || normalized === "postgresql") {
+        candidates.push("sql");
+      } else if (normalized === "mysql") {
+        candidates.push("sql");
+      } else if (normalized === "sqlite" || normalized === "sqlite3") {
+        candidates.push("sql");
       }
 
       for (var i = 0; i < candidates.length; i++) {
