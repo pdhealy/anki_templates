@@ -40,6 +40,7 @@
   font-family: "JetBrains Mono", "Fira Code", "Menlo", monospace;
   font-size: 0.9em;
   line-height: 1.5;
+  position: relative;
 }
 
 .code-lines {
@@ -64,6 +65,9 @@
   vertical-align: top;
   background: #f8f8f8;
   border-right: 1px solid #e5e7eb;
+  position: sticky;
+  left: 0;
+  z-index: 1;
 }
 
 .line-code {
