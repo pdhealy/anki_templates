@@ -80,6 +80,22 @@
   border-bottom: none;
 }
 
+#front tbody tr:nth-child(odd) td,
+#back tbody tr:nth-child(odd) td,
+#code tbody tr:nth-child(odd) td,
+#usage tbody tr:nth-child(odd) td,
+#output tbody tr:nth-child(odd) td {
+  background: #f5f5f5;
+}
+
+#front tbody tr:nth-child(even) td,
+#back tbody tr:nth-child(even) td,
+#code tbody tr:nth-child(even) td,
+#usage tbody tr:nth-child(even) td,
+#output tbody tr:nth-child(even) td {
+  background: #ffffff;
+}
+
 #label {
   font-weight: bold;
 }
