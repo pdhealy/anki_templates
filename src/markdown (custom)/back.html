@@ -4,6 +4,15 @@
 
 <div id="back">{{Back}}</div>
 <div id="code">{{Code}}</div>
+
+{{#Usage}}
+<div id="usage-label" class="label">Example Usage</div>
+{{/Usage}}
+<div id="usage">{{Usage}}</div>
+
+{{#Output}}
+<div id="output-label" class="label">Example Output</div>
+{{/Output}}
 <div id="output">{{Output}}</div>
 
 <script>
@@ -35,7 +44,8 @@
       fields: [
         { id: "back", enableMath: true, renderMermaid: true },
         { id: "code", enableMath: true, renderMermaid: true },
-        { id: "output", enableMath: true, renderMermaid: true },
+        { id: "usage", enableMath: true, renderMermaid: false },
+        { id: "output", enableMath: true, renderMermaid: false },
       ],
     });
   })();
