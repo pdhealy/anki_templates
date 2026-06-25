@@ -30,6 +30,56 @@
   font-size: 0.85em;
 }
 
+#front table,
+#back table,
+#code table,
+#usage table,
+#output table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+#front th,
+#front td,
+#back th,
+#back td,
+#code th,
+#code td,
+#usage th,
+#usage td,
+#output th,
+#output td {
+  padding: 0.35em 0.6em;
+  border-right: 1px dotted #d1d5db;
+  border-bottom: 1px dotted #d1d5db;
+}
+
+#front th:last-child,
+#front td:last-child,
+#back th:last-child,
+#back td:last-child,
+#code th:last-child,
+#code td:last-child,
+#usage th:last-child,
+#usage td:last-child,
+#output th:last-child,
+#output td:last-child {
+  border-right: none;
+}
+
+#front tr:last-child th,
+#front tr:last-child td,
+#back tr:last-child th,
+#back tr:last-child td,
+#code tr:last-child th,
+#code tr:last-child td,
+#usage tr:last-child th,
+#usage tr:last-child td,
+#output tr:last-child th,
+#output tr:last-child td {
+  border-bottom: none;
+}
+
 #label {
   font-weight: bold;
 }
@@ -204,6 +254,19 @@
 .nightMode #back code {
   background: #2d2d30;
   color: #d4d4d4;
+}
+
+.nightMode #front th,
+.nightMode #front td,
+.nightMode #back th,
+.nightMode #back td,
+.nightMode #code th,
+.nightMode #code td,
+.nightMode #usage th,
+.nightMode #usage td,
+.nightMode #output th,
+.nightMode #output td {
+  border-color: #4b5563;
 }
 
 .nightMode .code-block {
