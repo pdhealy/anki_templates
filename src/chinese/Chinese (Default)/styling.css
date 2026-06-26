@@ -104,6 +104,7 @@
 
 .section-label {
   font-size: 0.78rem;
+  font-weight: bold;
   color: var(--color-muted);
   letter-spacing: 0.04em;
   text-align: left;
