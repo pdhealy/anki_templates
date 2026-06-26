@@ -47,14 +47,18 @@
   overflow-wrap: anywhere;
 }
 
-#front,
-#back {
+#front {
   margin-bottom: 0.95rem;
 }
 
-#back {
+.answer-main {
   border-left: 3px solid var(--accent);
   padding-left: 0.85rem;
+  margin: 0 0 0.9rem;
+}
+
+#back {
+  margin-bottom: 0;
 }
 
 .label {
@@ -68,7 +72,7 @@
 }
 
 #code {
-  margin: 0 0 0.9rem;
+  margin: 0;
 }
 
 #usage,
