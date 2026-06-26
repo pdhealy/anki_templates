@@ -3,23 +3,32 @@
 
 <hr id="answer" />
 
-<table class="content-table">
-  <tr>
-    <th class="section-header">注音</th>
-    <td class="zhuyin">{{Back}}</td>
-  </tr>
-  <tr>
-    <th class="section-header">英文</th>
-    <td class="english">{{English}}</td>
-  </tr>
-  <tr>
-    <th class="section-header">Ex.</th>
-    <td class="description">
+<div class="content-sections">
+  {{#Back}}
+  <section class="content-section">
+    <div class="section-label">Answer</div>
+    <div class="section-value back">{{Back}}</div>
+  </section>
+  {{/Back}}
+  <section class="content-section">
+    <div class="section-label">注音 / Zhuyin</div>
+    <div class="section-value zhuyin">{{Phonetic}}</div>
+  </section>
+  {{#English}}
+  <section class="content-section">
+    <div class="section-label">英文 / English</div>
+    <div class="section-value english">{{English}}</div>
+  </section>
+  {{/English}} {{#Example_zh-TW}}
+  <section class="content-section">
+    <div class="section-label">Examples</div>
+    <div class="section-value description">
       <div class="desc-chinese">{{Example_zh-TW}}</div>
       <div class="desc-english">{{Example_EN-GB}}</div>
-    </td>
-  </tr>
-</table>
+    </div>
+  </section>
+  {{/Example_zh-TW}}
+</div>
 
 <!-- {{tts zh-TW voices=Apple_Meijia_(Premium),Apple_Meijia,com.google.android.tts-cmn-tw-x-ctc-local:Front}} -->
 <!-- {{tts zh-CN voices=Apple_Han_(Premium),Apple_Han,com.google.android.tts-cmn-cn-x-ccd-local:Front}} -->
