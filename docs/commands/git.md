@@ -100,3 +100,15 @@ Fast-forward the current branch to another branch, failing if a merge commit wou
 git branch -d <branch>
 ```
 Delete a local branch that has already been fully merged.
+
+## Tagging
+
+```sh
+git tag -a <tag> -m "<message>"
+```
+Create an annotated tag on the current commit with a descriptive note.
+
+```sh
+git --no-pager tag --list --sort=-creatordate | head -n <n>
+```
+List the most recently created tags first and show only the top results.
