@@ -67,7 +67,10 @@
   color: var(--muted);
 }
 
-#code,
+#code {
+  margin: 0 0 0.9rem;
+}
+
 #usage,
 #output {
   margin: 0 0 0.9rem;
@@ -366,7 +369,6 @@ pre {
     margin-bottom: 0.86em;
   }
 
-  #code,
   #usage,
   #output {
     padding: 0.62rem 0.7rem;
