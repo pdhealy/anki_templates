@@ -75,6 +75,11 @@ git branch --show-current
 Print the name of the current branch.
 
 ```sh
+git --no-pager tag --list --sort=-v:refname
+```
+List tags sorted by descending semantic version/refname order.
+
+```sh
 git --no-pager show HEAD:"<path>"
 ```
 Show the version of a tracked file from `HEAD`, even if it has been deleted locally.
@@ -90,6 +95,13 @@ Create a new branch and switch to it immediately.
 git checkout <branch>
 ```
 Switch to an existing branch.
+
+## Tagging
+
+```sh
+git tag -a <tag> -m "<annotation>"
+```
+Create an annotated tag on the current commit.
 
 ```sh
 git merge --ff-only <branch>

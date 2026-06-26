@@ -32,6 +32,11 @@ command -v <command>
 ```
 Print the path to an installed command if it is available.
 
+```sh
+if [ -f package.json ]; then npm run -s lint; else echo 'No repository-level package.json; no lint/build/test scripts found.'; fi
+```
+Run lint if a root `package.json` exists; otherwise print that no repository-level scripts were found.
+
 ## Network
 
 ```sh

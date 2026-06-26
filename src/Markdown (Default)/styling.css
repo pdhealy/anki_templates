@@ -1,33 +1,99 @@
 .card {
-  font-family: "JetBrains Mono", "Fira Code", "Menlo", monospace;
-  font-size: 20px;
-  line-height: 1.5;
+  --bg: #ffffff;
+  --surface: #f8fafc;
+  --surface-2: #eef2f7;
+  --text: #111827;
+  --muted: #6b7280;
+  --border: #dbe2ea;
+  --accent: #2563eb;
+  --code-text: #111827;
+  --code-comment: #4b5563;
+  --code-keyword: #315fda;
+  --code-string: #9b2c2c;
+  --code-number: #1f7a4f;
+  --code-type: #0f7490;
+  --code-fn: #7a5b1d;
+
+  font-family: "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(17px, 1.9vw, 21px);
+  line-height: 1.6;
   text-align: left;
-  color: black;
-  background-color: white;
+  color: var(--text);
+  background: var(--bg);
+  max-width: 78ch;
+  margin: 0 auto;
+  padding: 0.2rem 0.1rem;
 }
 
 #header {
-  font-size: 0.6em;
-  font-weight: normal;
-  letter-spacing: 0.02em;
+  font-size: 0.56em;
+  font-weight: 500;
+  letter-spacing: 0.045em;
   text-transform: uppercase;
-  color: #5b6470;
-  background: #f3f5f8;
-  border: 1px solid #e3e7ee;
-  border-radius: 6px;
-  padding: 0.35em 0.6em;
-  margin-bottom: 0.8em;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.3em 0.58em;
+  margin: 0 0 1.1em;
   display: inline-block;
 }
 
-#front code,
-#back code {
-  background: #f3f3f3;
-  color: #24292e;
-  padding: 0.1em 0.35em;
-  border-radius: 4px;
-  font-size: 0.85em;
+#front,
+#back,
+#code,
+#usage,
+#output {
+  overflow-wrap: anywhere;
+}
+
+#front,
+#back {
+  margin-bottom: 0.95rem;
+}
+
+#back {
+  border-left: 3px solid var(--accent);
+  padding-left: 0.85rem;
+}
+
+.label {
+  display: inline-block;
+  margin: 0.7rem 0 0.42rem;
+  font-size: 0.64em;
+  font-weight: 600;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+#code,
+#usage,
+#output {
+  margin: 0 0 0.9rem;
+  padding: 0.76rem 0.88rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+hr#answer {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 1.1rem 0 1rem;
+}
+
+code {
+  font-family: "JetBrains Mono", "Fira Code", "Menlo", "Consolas", monospace;
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 0.08em 0.34em;
+  border-radius: 5px;
+  font-size: 0.88em;
+}
+
+pre {
+  margin: 0;
 }
 
 #front table,
@@ -37,6 +103,10 @@
 #output table {
   border-collapse: separate;
   border-spacing: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  width: 100%;
 }
 
 #front th,
@@ -49,9 +119,18 @@
 #usage td,
 #output th,
 #output td {
-  padding: 0.35em 0.6em;
-  border-right: 1px dotted #d1d5db;
-  border-bottom: 1px dotted #d1d5db;
+  padding: 0.38em 0.62em;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+#front th,
+#back th,
+#code th,
+#usage th,
+#output th {
+  background: var(--surface-2);
+  font-weight: 600;
 }
 
 #front th:last-child,
@@ -85,7 +164,7 @@
 #code tbody tr:nth-child(odd) td,
 #usage tbody tr:nth-child(odd) td,
 #output tbody tr:nth-child(odd) td {
-  background: #f5f5f5;
+  background: #fbfcfe;
 }
 
 #front tbody tr:nth-child(even) td,
@@ -96,20 +175,16 @@
   background: #ffffff;
 }
 
-#label {
-  font-weight: bold;
-}
-
-/* ── Code blocks with line numbers ── */
+/* Code blocks with line numbers */
 .code-block {
   background: #ffffff;
-  border-radius: 8px;
+  border-radius: 10px;
   overflow-x: auto;
-  margin: 0.75rem 0;
-  border: 1px solid #e5e7eb;
-  font-family: "JetBrains Mono", "Fira Code", "Menlo", monospace;
+  margin: 0.72rem 0;
+  border: 1px solid var(--border);
+  font-family: "JetBrains Mono", "Fira Code", "Menlo", "Consolas", monospace;
   font-size: 0.9em;
-  line-height: 1.5;
+  line-height: 1.52;
   position: relative;
 }
 
@@ -118,7 +193,7 @@
   width: max-content;
   min-width: 100%;
   table-layout: auto;
-  padding: 0.45rem 0;
+  padding: 0.42rem 0;
 }
 
 .code-line {
@@ -127,14 +202,14 @@
 
 .line-num {
   display: table-cell;
-  color: #237893;
+  color: #6b7280;
   text-align: left;
-  padding: 0.1em 0.75em 0.1em 0.6em;
+  padding: 0.1em 0.7em 0.1em 0.58em;
   user-select: none;
   white-space: nowrap;
   vertical-align: top;
-  background: #f8f8f8;
-  border-right: 1px solid #e5e7eb;
+  background: #f8fafc;
+  border-right: 1px solid var(--border);
   position: sticky;
   left: 0;
   z-index: 1;
@@ -142,48 +217,48 @@
 
 .line-code {
   display: table-cell;
-  padding: 0.1em 1em;
+  padding: 0.1em 0.95em;
   white-space: pre;
   overflow-wrap: normal;
   vertical-align: top;
-  color: #000000;
+  color: var(--code-text);
   background: transparent;
 }
 
 .line-code.hljs {
-  color: #000000;
+  color: var(--code-text);
   background: transparent;
 }
 
 .code-block .hljs-subst,
 .code-block .hljs-punctuation,
 .code-block .hljs-operator {
-  color: #000000;
+  color: var(--code-text);
 }
 
 .code-block .hljs-comment,
 .code-block .hljs-quote {
-  color: #008000;
+  color: var(--code-comment);
 }
 
 .code-block .hljs-keyword,
 .code-block .hljs-selector-tag,
 .code-block .hljs-literal {
-  color: #0000ff;
+  color: var(--code-keyword);
 }
 
 .code-block .hljs-built_in,
 .code-block .hljs-type,
 .code-block .hljs-class .hljs-title,
 .code-block .hljs-title.class_ {
-  color: #267f99;
+  color: var(--code-type);
 }
 
 .code-block .hljs-title,
 .code-block .hljs-section,
 .code-block .hljs-title.function_,
 .code-block .hljs-function .hljs-title {
-  color: #795e26;
+  color: var(--code-fn);
 }
 
 .code-block .hljs-params,
@@ -192,197 +267,116 @@
 .code-block .hljs-attr,
 .code-block .hljs-attribute,
 .code-block .hljs-template-variable {
-  color: #001080;
+  color: var(--code-text);
 }
 
 .code-block .hljs-string,
 .code-block .hljs-doctag,
 .code-block .hljs-meta .hljs-string {
-  color: #a31515;
+  color: var(--code-string);
 }
 
 .code-block .hljs-number,
 .code-block .hljs-symbol,
 .code-block .hljs-bullet,
 .code-block .hljs-code {
-  color: #098658;
+  color: var(--code-number);
 }
 
 .code-block .hljs-regexp,
 .code-block .hljs-link {
-  color: #811f3f;
+  color: var(--code-keyword);
 }
 
 .code-block .hljs-meta,
 .code-block .hljs-meta .hljs-keyword {
-  color: #af00db;
+  color: var(--code-type);
 }
 
 .code-block .hljs-tag,
 .code-block .hljs-name,
 .code-block .hljs-selector-id,
 .code-block .hljs-selector-class {
-  color: #800000;
+  color: var(--code-fn);
 }
 
 .code-block .hljs-addition {
-  color: #587c0c;
+  color: #1f7a4f;
 }
 
 .code-block .hljs-deletion {
-  color: #ad0707;
+  color: #b3261e;
 }
 
-#front .mermaid {
-  margin: 0.75rem 0;
-  padding: 0.75rem;
+.mermaid {
+  margin: 0.74rem 0;
+  padding: 0.74rem;
   background: #ffffff;
-  border: 1px solid #d8d8d8;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
   overflow-x: auto;
 }
 
-#front .mermaid svg {
+.mermaid svg {
   display: block;
   max-width: 100%;
   height: auto;
   margin: 0 auto;
 }
 
-/* ── Anki built-in night mode ── */
+/* Anki built-in night mode */
 .nightMode body,
 .nightMode #qa {
-  background-color: #1e2028;
+  background-color: #141923;
 }
 
 .nightMode .card {
-  background-color: #1e2028;
-  color: #b6beca;
+  --bg: #141923;
+  --surface: #1d2532;
+  --surface-2: #283245;
+  --text: #e6edf7;
+  --muted: #aeb9c9;
+  --border: #354257;
+  --accent: #60a5fa;
+  --code-text: #e6edf7;
+  --code-comment: #96a2b8;
+  --code-keyword: #8fb7ff;
+  --code-string: #f3b190;
+  --code-number: #9bcf9f;
+  --code-type: #8cc9d9;
+  --code-fn: #e2d59d;
 }
 
-.nightMode #header {
-  color: #dce1ea;
-  background: #2a2f3a;
-  border-color: #3a3e4a;
-}
-
-.nightMode #front code,
-.nightMode #back code {
-  background: #2d2d30;
-  color: #d4d4d4;
-}
-
-.nightMode #front th,
-.nightMode #front td,
-.nightMode #back th,
-.nightMode #back td,
-.nightMode #code th,
-.nightMode #code td,
-.nightMode #usage th,
-.nightMode #usage td,
-.nightMode #output th,
-.nightMode #output td {
-  border-color: #4b5563;
-}
-
-.nightMode .code-block {
-  background: #1e1e1e;
-  border-color: #2d2d30;
+.nightMode .code-block,
+.nightMode .mermaid {
+  background: #121a26;
 }
 
 .nightMode .line-num {
-  color: #858585;
-  background: #1e1e1e;
-  border-color: #2d2d30;
+  background: #182131;
 }
 
-.nightMode .line-code {
-  color: #d4d4d4;
-}
+@media (max-width: 640px) {
+  .card {
+    font-size: clamp(16px, 4.2vw, 18px);
+    padding: 0.1rem 0;
+  }
 
-.nightMode .line-code.hljs {
-  color: #d4d4d4;
-}
+  #header {
+    margin-bottom: 0.86em;
+  }
 
-.nightMode .code-block .hljs-subst,
-.nightMode .code-block .hljs-punctuation,
-.nightMode .code-block .hljs-operator {
-  color: #d4d4d4;
-}
+  #code,
+  #usage,
+  #output {
+    padding: 0.62rem 0.7rem;
+  }
 
-.nightMode .code-block .hljs-comment,
-.nightMode .code-block .hljs-quote {
-  color: #6a9955;
-}
+  .line-num {
+    display: none;
+  }
 
-.nightMode .code-block .hljs-keyword,
-.nightMode .code-block .hljs-selector-tag,
-.nightMode .code-block .hljs-literal {
-  color: #569cd6;
-}
-
-.nightMode .code-block .hljs-built_in,
-.nightMode .code-block .hljs-type,
-.nightMode .code-block .hljs-class .hljs-title,
-.nightMode .code-block .hljs-title.class_ {
-  color: #4ec9b0;
-}
-
-.nightMode .code-block .hljs-title,
-.nightMode .code-block .hljs-section,
-.nightMode .code-block .hljs-title.function_,
-.nightMode .code-block .hljs-function .hljs-title {
-  color: #dcdcaa;
-}
-
-.nightMode .code-block .hljs-params,
-.nightMode .code-block .hljs-variable,
-.nightMode .code-block .hljs-property,
-.nightMode .code-block .hljs-attr,
-.nightMode .code-block .hljs-attribute,
-.nightMode .code-block .hljs-template-variable {
-  color: #9cdcfe;
-}
-
-.nightMode .code-block .hljs-string,
-.nightMode .code-block .hljs-doctag,
-.nightMode .code-block .hljs-meta .hljs-string {
-  color: #ce9178;
-}
-
-.nightMode .code-block .hljs-number,
-.nightMode .code-block .hljs-symbol,
-.nightMode .code-block .hljs-bullet,
-.nightMode .code-block .hljs-code {
-  color: #b5cea8;
-}
-
-.nightMode .code-block .hljs-regexp,
-.nightMode .code-block .hljs-link {
-  color: #d16969;
-}
-
-.nightMode .code-block .hljs-meta,
-.nightMode .code-block .hljs-meta .hljs-keyword {
-  color: #c586c0;
-}
-
-.nightMode .code-block .hljs-tag,
-.nightMode .code-block .hljs-name,
-.nightMode .code-block .hljs-selector-id,
-.nightMode .code-block .hljs-selector-class {
-  color: #569cd6;
-}
-
-.nightMode .code-block .hljs-addition {
-  color: #6a9955;
-}
-
-.nightMode .code-block .hljs-deletion {
-  color: #f44747;
-}
-
-.nightMode #front .mermaid {
-  background: #1a1d27;
-  border-color: #3a3e4a;
+  .line-code {
+    padding-left: 0.7em;
+  }
 }
