@@ -4,6 +4,10 @@
   --space-3: 16px;
   --space-4: 24px;
   --radius: 10px;
+  --main-char-size: 8rem;
+  --tts-button-size: 36px;
+  --tts-icon-size: 18px;
+  --tts-button-radius: 999px;
   --color-bg: #f5f7fa;
   --color-surface: #ffffff;
   --color-text: #1f2937;
@@ -37,7 +41,6 @@
 }
 
 .front-main-row {
-  --main-char-size: 8rem;
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
@@ -51,6 +54,9 @@
   line-height: 1.1;
   font-weight: 500;
   color: var(--color-text);
+  display: block;
+  justify-self: start;
+  text-align: left;
   margin: var(--space-2) 0;
   text-shadow: none;
 }
@@ -70,16 +76,16 @@
 .tts-buttons-right .replaybutton,
 .tts-buttons-right a,
 .tts-buttons-right button {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
+  width: var(--tts-button-size);
+  height: var(--tts-button-size);
+  min-width: var(--tts-button-size);
+  min-height: var(--tts-button-size);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
+  border-radius: var(--tts-button-radius);
   line-height: 1;
-  font-size: 18px;
+  font-size: var(--tts-icon-size);
 }
 
 .content-sections {
@@ -99,6 +105,7 @@
   font-size: 0.78rem;
   color: var(--color-muted);
   letter-spacing: 0.04em;
+  text-align: left;
   margin-bottom: var(--space-1);
 }
 
@@ -178,7 +185,7 @@
     font-size: 17px;
   }
 
-  .front-main-row {
+  :root {
     --main-char-size: 6.5rem;
   }
 
