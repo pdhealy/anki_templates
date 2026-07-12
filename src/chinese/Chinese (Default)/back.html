@@ -25,7 +25,7 @@
   {{/Back}}
   <section class="content-section">
     <div class="section-label">注音 / Zhuyin</div>
-    <div class="section-value zhuyin">{{Phonetic}}</div>
+    <div class="section-value zhuyin"></div>
   </section>
   {{#English}}
   <section class="content-section">
@@ -43,15 +43,15 @@
   {{/Example_zh-TW}}
 </div>
 
-<!-- {{tts zh-TW voices=Apple_Meijia_(Premium),Apple_Meijia,com.google.android.tts-cmn-tw-x-ctc-local:Front}} -->
-<!-- {{tts zh-CN voices=Apple_Han_(Premium),Apple_Han,com.google.android.tts-cmn-cn-x-ccd-local:Front}} -->
-
 <span id="front-source" hidden>{{Front}}</span>
 <script src="https://unpkg.com/pinyin-pro@3.28.1"></script>
 <script>
   (function () {
     let dockPositioningBound = false;
     let dockPositionRaf = 0;
+    const HAN_REGEX = /[\p{Script=Han}]/u;
+    const MAX_INIT_ATTEMPTS = 30;
+    let initAttempts = 0;
 
     function positionBottomDock() {
       const dock = document.querySelector(".tts-bottom-dock");
@@ -277,11 +277,8 @@
       function findAccentedChars(text) {
         const accentsFound = {};
         for (let i = 0; i < text.length; i++) {
-          for (const accentedChar in toneMap) {
-            if (text[i].toLowerCase() === accentedChar) {
-              accentsFound[i] = toneMap[accentedChar];
-            }
-          }
+          const normalizedChar = text[i].toLowerCase();
+          if (toneMap[normalizedChar]) accentsFound[i] = toneMap[normalizedChar];
         }
         return accentsFound;
       }
@@ -404,7 +401,7 @@
         });
         el.textContent = chars
           .map(function (char, i) {
-            if (!/[\u4e00-\u9fa5]/.test(char)) return char;
+            if (!HAN_REGEX.test(char)) return char;
             const py = pyArray[i] || "";
             return window.pinyinToZhuyin(py) || char;
           })
@@ -414,17 +411,27 @@
       return true;
     }
 
-    function initBack() {
-      if (!window.pinyinPro || !ensureApplyZhuyin()) {
-        setTimeout(initBack, 50);
-        return;
-      }
+    function setZhuyinSourceFromFront() {
       const zhuyinCell = document.querySelector(".zhuyin");
       const frontSource = document.getElementById("front-source");
-      if (zhuyinCell && frontSource) {
-        zhuyinCell.textContent = frontSource.textContent.trim();
+      if (!zhuyinCell || !frontSource) return "";
+      const frontText = frontSource.textContent.trim();
+      zhuyinCell.textContent = frontText;
+      return frontText;
+    }
+
+    function initBack() {
+      const frontText = setZhuyinSourceFromFront();
+      if (!window.pinyinPro || !ensureApplyZhuyin()) {
+        initAttempts += 1;
+        if (initAttempts < MAX_INIT_ATTEMPTS) {
+          setTimeout(initBack, Math.min(50 * initAttempts, 500));
+        }
+        bindBottomDockPositioning();
+        scheduleBottomDockPosition();
+        return;
       }
-      window.applyZhuyin(".zhuyin");
+      if (frontText) window.applyZhuyin(".zhuyin");
       bindBottomDockPositioning();
       scheduleBottomDockPosition();
       setTimeout(scheduleBottomDockPosition, 0);

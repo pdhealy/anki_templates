@@ -26,17 +26,12 @@
 }
 
 #header {
-  font-size: 0.56em;
+  font-size: 0.8rem;
   font-weight: 500;
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--muted);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.3em 0.58em;
+  text-align: left;
   margin: 0 0 1.1em;
-  display: inline-block;
 }
 
 #front,
@@ -210,7 +205,7 @@ pre {
 .line-num {
   display: table-cell;
   color: #6b7280;
-  text-align: left;
+  text-align: right;
   padding: 0.1em 0.7em 0.1em 0.58em;
   user-select: none;
   white-space: nowrap;
