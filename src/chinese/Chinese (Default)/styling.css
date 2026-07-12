@@ -21,9 +21,7 @@
   line-height: 1.6;
   color: var(--color-text);
   background-color: var(--color-bg);
-  padding: var(--space-4);
-  max-width: 680px;
-  margin: 0 auto;
+  padding: var(--space-1);
 }
 
 .header-container {
@@ -56,13 +54,14 @@
 }
 
 .tts-bottom-dock {
-  position: absolute;
+  position: fixed;
   left: 0;
   width: 100%;
   z-index: 10;
   display: flex;
   justify-content: flex-start;
   pointer-events: none;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--space-1));
 }
 
 .tts-buttons-left {
