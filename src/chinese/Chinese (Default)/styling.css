@@ -5,8 +5,6 @@
   --space-4: 24px;
   --radius: 10px;
   --main-char-size: 6rem;
-  --tts-button-size: 36px;
-  --tts-icon-size: 18px;
   --tts-button-radius: 0px;
   --color-bg: #f5f7fa;
   --color-surface: #ffffff;
@@ -41,10 +39,6 @@
 }
 
 .front-main-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: var(--space-3);
   width: 100%;
 }
 
@@ -61,32 +55,35 @@
   text-shadow: none;
 }
 
-.tts-buttons-right {
+.tts-bottom-dock {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  z-index: 10;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  align-self: end;
-  gap: var(--space-2);
+  justify-content: flex-start;
+  pointer-events: none;
 }
 
-.tts-buttons-right > div {
+.tts-buttons-left {
+  display: flex;
+  gap: var(--space-2);
+  pointer-events: auto;
+}
+
+.tts-buttons-left > div {
   line-height: 1;
 }
 
-.tts-buttons-right .replay-button,
-.tts-buttons-right .replaybutton,
-.tts-buttons-right a,
-.tts-buttons-right button {
-  width: var(--tts-button-size);
-  height: var(--tts-button-size);
-  min-width: var(--tts-button-size);
-  min-height: var(--tts-button-size);
+.tts-buttons-left .replay-button,
+.tts-buttons-left .replaybutton,
+.tts-buttons-left a,
+.tts-buttons-left button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--tts-button-radius);
   line-height: 1;
-  font-size: var(--tts-icon-size);
 }
 
 .content-sections {

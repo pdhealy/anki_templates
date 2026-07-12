@@ -1,6 +1,19 @@
 <!-- HTML for Back Template -->
 {{FrontSide}}
 
+<div class="tts-bottom-dock">
+  <div class="tts-buttons-left">
+    <div class="tts-tw">
+      {{tts zh-TW
+      voices=Apple_Meijia_(Premium),Apple_Meijia,com.google.android.tts-cmn-tw-x-ctc-local:Front}}
+    </div>
+    <div class="tts-cn">
+      {{tts zh-CN
+      voices=Apple_Han_(Premium),Apple_Han,com.google.android.tts-cmn-cn-x-ccd-local:Front}}
+    </div>
+  </div>
+</div>
+
 <hr id="answer" />
 
 <div class="content-sections">
@@ -37,6 +50,70 @@
 <script src="https://unpkg.com/pinyin-pro@3.28.1"></script>
 <script>
   (function () {
+    let dockPositioningBound = false;
+    let dockPositionRaf = 0;
+
+    function positionBottomDock() {
+      const dock = document.querySelector(".tts-bottom-dock");
+      if (!dock) return;
+
+      const viewport = window.visualViewport;
+      const viewportTop = viewport ? viewport.offsetTop : 0;
+      const viewportLeft = viewport ? viewport.offsetLeft : 0;
+      const viewportHeight = viewport ? viewport.height : window.innerHeight;
+      const viewportWidth = viewport ? viewport.width : window.innerWidth;
+      const scrollTop =
+        window.pageYOffset || document.documentElement.scrollTop || 0;
+      const scrollLeft =
+        window.pageXOffset || document.documentElement.scrollLeft || 0;
+      const card = document.querySelector(".card");
+
+      let dockLeft = scrollLeft + viewportLeft;
+      let dockWidth = viewportWidth;
+      if (card) {
+        const cardRect = card.getBoundingClientRect();
+        const cardStyle = window.getComputedStyle(card);
+        const paddingLeft = parseFloat(cardStyle.paddingLeft) || 0;
+        const paddingRight = parseFloat(cardStyle.paddingRight) || 0;
+        dockLeft = scrollLeft + viewportLeft + cardRect.left + paddingLeft;
+        dockWidth = Math.max(0, cardRect.width - paddingLeft - paddingRight);
+      }
+
+      dock.style.left = dockLeft + "px";
+      dock.style.top =
+        scrollTop + viewportTop + viewportHeight - dock.offsetHeight + "px";
+      dock.style.width = dockWidth + "px";
+    }
+
+    function scheduleBottomDockPosition() {
+      if (dockPositionRaf) return;
+      dockPositionRaf = window.requestAnimationFrame(function () {
+        dockPositionRaf = 0;
+        positionBottomDock();
+      });
+    }
+
+    function bindBottomDockPositioning() {
+      if (dockPositioningBound) return;
+      dockPositioningBound = true;
+
+      window.addEventListener("scroll", scheduleBottomDockPosition, {
+        passive: true,
+      });
+      window.addEventListener("resize", scheduleBottomDockPosition);
+      window.addEventListener("orientationchange", scheduleBottomDockPosition);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener(
+          "resize",
+          scheduleBottomDockPosition,
+        );
+        window.visualViewport.addEventListener(
+          "scroll",
+          scheduleBottomDockPosition,
+        );
+      }
+    }
+
     function ensureApplyZhuyin() {
       if (window.applyZhuyin) return true;
       if (!window.pinyinPro) return false;
@@ -352,6 +429,10 @@
         zhuyinCell.textContent = frontSource.textContent.trim();
       }
       window.applyZhuyin(".zhuyin");
+      bindBottomDockPositioning();
+      scheduleBottomDockPosition();
+      setTimeout(scheduleBottomDockPosition, 0);
+      setTimeout(scheduleBottomDockPosition, 100);
     }
     initBack();
   })();
