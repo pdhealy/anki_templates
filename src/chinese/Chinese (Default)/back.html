@@ -76,8 +76,7 @@
       }
 
       dock.style.left = dockLeft + "px";
-      dock.style.top =
-        viewportTop + viewportHeight - dock.offsetHeight + "px";
+      dock.style.top = viewportTop + viewportHeight - dock.offsetHeight + "px";
       dock.style.width = dockWidth + "px";
     }
 
@@ -278,7 +277,8 @@
         const accentsFound = {};
         for (let i = 0; i < text.length; i++) {
           const normalizedChar = text[i].toLowerCase();
-          if (toneMap[normalizedChar]) accentsFound[i] = toneMap[normalizedChar];
+          if (toneMap[normalizedChar])
+            accentsFound[i] = toneMap[normalizedChar];
         }
         return accentsFound;
       }

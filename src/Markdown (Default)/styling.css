@@ -6,13 +6,13 @@
   --muted: #6b7280;
   --border: #dbe2ea;
   --accent: #2563eb;
-  --code-text: #111827;
-  --code-comment: #4b5563;
-  --code-keyword: #315fda;
-  --code-string: #9b2c2c;
-  --code-number: #1f7a4f;
-  --code-type: #0f7490;
-  --code-fn: #7a5b1d;
+  --code-text: #000000;
+  --code-comment: #008000;
+  --code-keyword: #0000ff;
+  --code-string: #a31515;
+  --code-number: #098658;
+  --code-type: #267f99;
+  --code-fn: #795e26;
 
   font-family: "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(17px, 1.9vw, 21px);
@@ -190,12 +190,16 @@ pre {
   position: relative;
 }
 
+#code .code-block {
+  background: #ffffd8;
+}
+
 .code-lines {
   display: table;
   width: max-content;
   min-width: 100%;
   table-layout: auto;
-  padding: 0.42rem 0;
+  padding: 0;
 }
 
 .code-line {
@@ -204,13 +208,13 @@ pre {
 
 .line-num {
   display: table-cell;
-  color: #6b7280;
+  color: #237893;
   text-align: right;
   padding: 0.1em 0.7em 0.1em 0.58em;
   user-select: none;
   white-space: nowrap;
   vertical-align: top;
-  background: #f8fafc;
+  background: #f3f3f3;
   border-right: 1px solid var(--border);
   position: sticky;
   left: 0;
@@ -225,6 +229,16 @@ pre {
   vertical-align: top;
   color: var(--code-text);
   background: transparent;
+}
+
+.code-line:first-child .line-num,
+.code-line:first-child .line-code {
+  padding-top: 0.52rem;
+}
+
+.code-line:last-child .line-num,
+.code-line:last-child .line-code {
+  padding-bottom: 0.52rem;
 }
 
 .line-code.hljs {
@@ -340,22 +354,23 @@ pre {
   --muted: #aeb9c9;
   --border: #354257;
   --accent: #60a5fa;
-  --code-text: #e6edf7;
-  --code-comment: #96a2b8;
-  --code-keyword: #8fb7ff;
-  --code-string: #f3b190;
-  --code-number: #9bcf9f;
-  --code-type: #8cc9d9;
-  --code-fn: #e2d59d;
+  --code-text: #d4d4d4;
+  --code-comment: #6a9955;
+  --code-keyword: #569cd6;
+  --code-string: #ce9178;
+  --code-number: #b5cea8;
+  --code-type: #4ec9b0;
+  --code-fn: #dcdcaa;
 }
 
 .nightMode .code-block,
 .nightMode .mermaid {
-  background: #121a26;
+  background: #1e1e1e;
 }
 
 .nightMode .line-num {
-  background: #182131;
+  background: #252526;
+  color: #858585;
 }
 
 @media (max-width: 640px) {
