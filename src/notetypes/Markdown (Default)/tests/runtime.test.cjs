@@ -231,6 +231,69 @@ test("math and marking load on demand and percentage conversion is restricted to
   assert.deepEqual(card.warnings, []);
 });
 
+test("the exported accuracy equations render as fractions without console.warn on AnkiMobile", async (t) => {
+  const equations = [
+    String.raw`\\text{Accuracy} = \\frac{\\text{correct predictions}} {\\text{correct predictions + incorrect predictions }}`,
+    String.raw`\\text{Accuracy} = \\frac{\\text{40}} {\\text{40 + 10}} = \\text{80%}`,
+    String.raw`\\text{Accuracy} = \\frac{\\text{correct predictions}} {\\text{correct predictions + incorrect predictions }}`,
+    String.raw`\\text{Accuracy} = \\frac{\\text{TP} + \\text{TN}} {\\text{TP} + \\text{TN} + \\text{FP} + \\text{FN}}`,
+  ];
+  const card = setup(t, {}, {
+    back: true,
+    prepare: (window) => {
+      window.console.warn = undefined;
+      window.document.querySelector("#back").innerHTML = equations.map(
+        (equation) => "That is: $$" + equation + "$$",
+      ).join("<br><br>");
+    },
+  });
+  await card.ready;
+  assert.equal(card.document.querySelectorAll("#back .katex").length, 4);
+  assert.equal(card.document.querySelectorAll("#back math mfrac").length, 4);
+  assert.equal(card.document.querySelector(".katex-error"), null);
+  assert.ok(card.document.querySelectorAll("#back annotation")[1].textContent.includes(String.raw`\text{80\%}`));
+  assert.ok(!card.document.querySelector("#back").textContent.includes("console.warn"));
+  assert.deepEqual(card.errors, []);
+});
+
+test("KaTeX non-strict warnings use the available logger instead of crashing", async (t) => {
+  const messages = [];
+  const card = setup(t, { Front: String.raw`$$a\\b$$` }, {
+    prepare: (window) => {
+      window.console.warn = undefined;
+      window.console.log = (...args) => messages.push(args.join(" "));
+    },
+  });
+  await card.ready;
+  assert.ok(card.document.querySelector(".katex"));
+  assert.equal(card.document.querySelector(".katex-error"), null);
+  assert.ok(messages.some((message) => message.includes("newLineInDisplayMode")));
+});
+
+test("math compatibility preserves native LaTeX commands, aligned rows, and literal code", async (t) => {
+  const aligned = String.raw`\begin{aligned} a &= \frac{1}{2} \\ b &= 2 \end{aligned}`;
+  const literal = String.raw`\\text{Accuracy} = \\frac{1}{2}`;
+  const card = setup(t, {
+    Front: "$$" + aligned + "$$\n\n```latex\n" + literal + "\n```\n\n`" + literal + "`",
+  });
+  await card.ready;
+  assert.equal(card.document.querySelector("annotation").textContent, aligned);
+  assert.equal(card.document.querySelectorAll("math mtr").length, 2);
+  assert.equal(card.document.querySelector("pre > code").textContent, literal + "\n");
+  assert.equal(card.document.querySelector("p > code").textContent, literal);
+  assert.equal(card.document.querySelector(".katex-error"), null);
+});
+
+test("math compatibility still exposes invalid LaTeX as an error", async (t) => {
+  const card = setup(t, { Front: String.raw`$$\frac{1}$$` }, {
+    prepare: (window) => { window.console.warn = undefined; },
+  });
+  await card.ready;
+  const error = card.document.querySelector(".katex-error");
+  assert.ok(error);
+  assert.match(error.getAttribute("title"), /ParseError/);
+});
+
 test("failed assets fall back, failed caches retry, and raw Markdown survives reinitialization", async (t) => {
   let offline = true;
   const card = setup(t, { Front: "**Recover**\n\nsecond line" }, {

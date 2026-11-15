@@ -15,16 +15,16 @@
 
         function createWarn(side) {
           return function warn(message, detail) {
-            if (
-              typeof console === "undefined" ||
-              typeof console.warn !== "function"
-            ) {
-              return;
-            }
+            if (typeof console === "undefined") return;
+            var log =
+              typeof console.warn === "function"
+                ? console.warn
+                : console.log;
+            if (typeof log !== "function") return;
             if (typeof detail === "undefined") {
-              console.warn("[markdown-custom/" + side + "] " + message);
+              log.call(console, "[markdown-custom/" + side + "] " + message);
             } else {
-              console.warn("[markdown-custom/" + side + "] " + message, detail);
+              log.call(console, "[markdown-custom/" + side + "] " + message, detail);
             }
           };
         }
@@ -291,6 +291,22 @@
           return null;
         }
 
+        function normalizeMathCommands(expression) {
+          var commands = expression.match(/\\+[A-Za-z]+/g) || [];
+          if (
+            commands.some(function (command) {
+              return command === "\\\\text" || command === "\\\\frac";
+            }) &&
+            commands.every(function (command) {
+              return /^\\\\[A-Za-z]+$/.test(command);
+            })
+          ) {
+            // Decode consistently double-escaped exports, not normal TeX rows.
+            return expression.replace(/\\\\(?=[A-Za-z])/g, "\\");
+          }
+          return expression;
+        }
+
         function getMarkdownRenderer(enableMath, warn) {
           var math = enableMath && assets.texmath.ready() && assets.katex.ready();
           var mark = assets.mark.ready();
@@ -372,6 +388,7 @@
             md.use(texmath, {
               engine: {
                 renderToString: function (expression, options) {
+                  expression = normalizeMathCommands(expression);
                   // Apply the existing literal-percent convention only to math.
                   if (options.displayMode) {
                     expression = expression.replace(
@@ -385,7 +402,14 @@
                 },
               },
               delimiters: "dollars",
-              katexOptions: { throwOnError: false },
+              katexOptions: {
+                throwOnError: false,
+                strict: function (code, message) {
+                  // KaTeX's default warning path assumes console.warn exists.
+                  warn("KaTeX: " + message + " [" + code + "]");
+                  return "ignore";
+                },
+              },
             });
           }
 
