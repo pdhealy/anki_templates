@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "anki": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "http://host.docker.internal:8766/sse", "--allow-http"]
-    }
-  }
-}
