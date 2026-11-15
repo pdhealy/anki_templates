@@ -2,18 +2,15 @@
 
 <hr id="answer" />
 
-<div id="back">{{Back}}</div>
-<div id="code">{{Code}}</div>
-
-{{#Usage}}
-<div id="label" class="label">Example Usage</div>
-{{/Usage}}
-<div id="usage">{{Usage}}</div>
+<div id="back" class="markdown-field">{{Back}}</div>
+{{#Code}}
+<div id="code" class="markdown-field">{{Code}}</div>
+{{/Code}}
 
 {{#Output}}
-<div id="label" class="label">Example Output</div>
+<div class="label">Example Output</div>
+<div id="output" class="markdown-field">{{Output}}</div>
 {{/Output}}
-<div id="output">{{Output}}</div>
 
 <script>
   (function () {
@@ -44,7 +41,6 @@
       fields: [
         { id: "back", enableMath: true, renderMermaid: true },
         { id: "code", enableMath: true, renderMermaid: true },
-        { id: "usage", enableMath: true, renderMermaid: false },
         { id: "output", enableMath: true, renderMermaid: false },
       ],
     });

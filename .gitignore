@@ -1,6 +1,7 @@
 # Custom folders
 .assets/
 .planning/
+data/
 
 # Reference documents
 docs/
